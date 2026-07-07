@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaming With the Boys — A Field Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Spectral:ital,wght@0,400;0,500;0,600;0,800;1,400;1,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EAE7DD;
+    --paper-2:#E1DDD0;
+    --panel:#F3F1E9;
+    --ink:#181611;
+    --ink-2:#575349;
+    --rule:#C3BFB2;
+    --rule-2:#A8A394;
+    --stamp:#A5301F;
+    --signal:#2F3E93;
+    --online:#3BA55D;
+    --idle:#D9A742;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Spectral",Georgia,serif;
+    font-size:18px;
+    line-height:1.6;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.014) 0 1px, transparent 1px 3px),
+      radial-gradient(circle at 20% -10%, rgba(255,255,255,.5), transparent 60%);
+  }
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+  /* ---------- top meta bar ---------- */
+  .topbar{background:var(--ink);color:var(--paper);font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+  .topbar-inner{max-width:1160px;margin:0 auto;padding:8px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .status{display:inline-flex;align-items:center;gap:7px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--online)}
+  .dot.live{animation:pulse 2.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(59,165,93,.5)}70%{box-shadow:0 0 0 7px rgba(59,165,93,0)}100%{box-shadow:0 0 0 0 rgba(59,165,93,0)}}
+
+  /* ---------- masthead ---------- */
+  .masthead{max-width:1160px;margin:0 auto;padding:26px 22px 0}
+  .file-line{display:flex;justify-content:space-between;align-items:flex-end;font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);border-bottom:1px solid var(--ink);padding-bottom:8px}
+  .file-line .r{text-align:right;color:var(--stamp)}
+  .nameplate{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:.9;letter-spacing:.005em;font-size:clamp(46px,10.5vw,138px);margin:14px 0 2px;text-align:center}
+  .nameplate .and{color:var(--stamp)}
+  .subhead{text-align:center;font-family:"Spectral",serif;font-style:italic;font-size:clamp(15px,2.2vw,21px);color:var(--ink-2);max-width:760px;margin:0 auto 18px}
+  .rule-fat{border:0;border-top:3px double var(--ink);margin:0}
+
+  /* ---------- stat band ---------- */
+  .band{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--ink)}
+  .band .cell{padding:12px 14px;border-right:1px solid var(--rule);font-family:"IBM Plex Mono",monospace}
+  .band .cell:last-child{border-right:0}
+  .band .num{font-size:20px;font-weight:600;color:var(--ink);line-height:1.1}
+  .band .num .x{color:var(--stamp)}
+  .band .lab{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-2);margin-top:4px}
+  @media(max-width:820px){.band{grid-template-columns:repeat(3,1fr)}.band .cell:nth-child(3){border-right:0}.band .cell:nth-child(-n+3){border-bottom:1px solid var(--rule)}}
+  @media(max-width:480px){.band{grid-template-columns:repeat(2,1fr)}.band .cell:nth-child(odd){border-right:1px solid var(--rule)}.band .cell:nth-child(even){border-right:0}}
+
+  /* ---------- nav tabs ---------- */
+  .tabs{position:sticky;top:0;z-index:20;background:var(--paper);max-width:1160px;margin:0 auto;display:flex;border-bottom:1px solid var(--ink);box-shadow:0 1px 0 var(--paper)}
+  .tab{appearance:none;background:none;border:0;cursor:pointer;font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);padding:15px 22px;border-right:1px solid var(--rule);position:relative;transition:color .15s,background .15s}
+  .tab[aria-selected="true"]{color:var(--ink);background:var(--panel)}
+  .tab[aria-selected="true"]::after{content:"";position:absolute;left:0;bottom:-1px;width:100%;height:3px;background:var(--stamp)}
+  .tab:hover{color:var(--ink)}
+  .tab .c{color:var(--stamp);margin-left:8px}
+
+  /* ---------- layout ---------- */
+  main{max-width:1160px;margin:0 auto;padding:0 22px 60px}
+  .view{display:none;animation:fade .35s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- article ---------- */
+  .byline{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin:24px 0 6px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .byline .stamp{color:var(--stamp);border:1.5px solid var(--stamp);border-radius:2px;padding:2px 8px;transform:rotate(-3deg);font-weight:600}
+  .hed{font-family:"Anton",sans-serif;text-transform:uppercase;line-height:.96;font-size:clamp(30px,5.4vw,58px);margin:6px 0 10px;font-weight:400}
+  .article{max-width:720px;margin:0 auto}
+  .article p{margin:0 0 18px}
+  .article > p:first-of-type::first-letter{font-family:"Anton",sans-serif;float:left;font-size:76px;line-height:.7;padding:8px 12px 0 0;color:var(--stamp)}
+  .callout{background:var(--ink);color:var(--paper);padding:22px 26px;margin:28px 0;border-left:5px solid var(--stamp)}
+  .callout .k{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--idle);display:block;margin-bottom:8px}
+  .callout p{font-family:"Anton",sans-serif;text-transform:uppercase;font-size:clamp(19px,3vw,27px);line-height:1.08;margin:0;letter-spacing:.005em}
+  .act{margin:44px 0 0;border-top:1px solid var(--ink);padding-top:18px}
+  .act .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--stamp);font-weight:600}
+  .act h3{font-family:"Anton",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(26px,4.4vw,42px);line-height:1;margin:4px 0 16px}
+  .pull{font-family:"Spectral",serif;font-style:italic;font-size:22px;line-height:1.3;color:var(--stamp);border-top:2px solid var(--stamp);border-bottom:2px solid var(--stamp);padding:16px 0;margin:26px 0}
+  .steps{list-style:none;counter-reset:s;padding:0;margin:22px 0;border-top:1px solid var(--rule)}
+  .steps li{counter-increment:s;border-bottom:1px solid var(--rule);padding:10px 0 10px 46px;position:relative;font-size:16.5px}
+  .steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:10px;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--signal);font-weight:600}
+  .xref{margin:40px auto 0;max-width:720px;background:var(--panel);border:1px solid var(--rule-2);padding:18px 22px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .xref .t{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+  .xref button{appearance:none;cursor:pointer;background:var(--signal);color:#fff;border:0;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:11px 18px;transition:background .15s}
+  .xref button:hover{background:#25307a}
+  .verdict{border:3px double var(--ink);padding:26px 28px;margin:44px auto 0;max-width:720px}
+  .verdict .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--stamp);font-weight:600}
+  .verdict h3{font-family:"Anton",sans-serif;font-weight:400;text-transform:uppercase;font-size:30px;margin:6px 0 14px}
+
+  /* ---------- personnel files ---------- */
+  .files-head{margin:26px 0 10px}
+  .files-head .hed{margin-bottom:6px}
+  .files-head p{max-width:720px;color:var(--ink-2);margin:0}
+  .legend{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);display:flex;gap:18px;flex-wrap:wrap;margin:16px 0 26px;padding-bottom:16px;border-bottom:1px solid var(--ink)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;align-items:start}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+
+  .file{background:var(--panel);border:1px solid var(--rule-2);transition:box-shadow .18s ease,transform .18s ease}
+  .file:not(.open):hover{transform:translateY(-3px);box-shadow:6px 8px 0 rgba(24,22,17,.12)}
+  .file.bot{background:var(--paper-2)}
+
+  /* --- badge (always visible) --- */
+  .badge{display:flex;flex-direction:column;height:100%}
+  .file-top{display:flex;gap:16px;padding:18px 20px 14px;border-bottom:1px solid var(--rule)}
+  .avatar{width:62px;height:62px;flex:0 0 62px;background:var(--ink);color:var(--paper);font-family:"Anton",sans-serif;font-size:28px;display:flex;align-items:center;justify-content:center;position:relative}
+  .avatar .st{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;border:3px solid var(--panel)}
+  .st.on{background:var(--online)} .st.idle{background:var(--idle)} .st.bot{background:var(--signal)}
+  .who{flex:1;min-width:0}
+  .rankcode{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--stamp)}
+  .uname{font-family:"Anton",sans-serif;font-size:26px;line-height:1;text-transform:uppercase;margin:3px 0 2px;word-break:break-word}
+  .alias{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--ink-2);letter-spacing:.04em}
+  .role{font-family:"Spectral",serif;font-style:italic;font-size:15.5px;color:var(--signal);padding:12px 20px 2px}
+  .metrics{display:flex;padding:12px 20px 14px}
+  .metric{padding-right:22px;margin-right:22px;border-right:1px solid var(--rule)}
+  .metric:last-child{border-right:0;margin-right:0;padding-right:0}
+  .metric .v{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:19px}
+  .metric .l{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin-top:2px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;padding:0 20px 16px}
+  .tag{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--rule-2);padding:3px 8px;color:var(--ink-2)}
+  .openfile{appearance:none;cursor:pointer;background:none;border:0;border-top:1px solid var(--rule);font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal);padding:13px 20px;text-align:left;width:100%;margin-top:auto;transition:background .15s;display:flex;align-items:center;gap:10px}
+  .openfile:hover{background:rgba(47,62,147,.06)}
+  .openfile .arw{transition:transform .2s;display:inline-block}
+  .file.open .openfile .arw{transform:rotate(90deg)}
+
+  /* --- dossier (full writeup) --- */
+  .dossier{display:none}
+  .file.open{grid-column:1 / -1;display:grid;grid-template-columns:288px 1fr}
+  .file.open .badge{border-right:1px solid var(--rule)}
+  .file.open .dossier{display:block;animation:fade .4s ease}
+  @media(max-width:760px){.file.open{grid-template-columns:1fr}.file.open .badge{border-right:0}}
+
+  .dossier-inner{padding:24px 30px 28px;max-width:700px}
+  .dossier-inner .fhead{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .dossier-inner .fhead .cls{color:var(--stamp)}
+  .dossier-inner p{margin:0 0 15px;font-size:16.5px;line-height:1.62}
+  .dossier-inner p.lede{font-size:18px}
+  .dossier-inner p:first-of-type::first-letter{font-family:"Anton",sans-serif;float:left;font-size:56px;line-height:.72;padding:6px 10px 0 0;color:var(--ink)}
+  .cmds{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+  .cmds .cmd{font-family:"IBM Plex Mono",monospace;background:var(--ink);color:var(--paper);padding:6px 13px;font-size:14px;letter-spacing:.02em}
+  .broadcast{border-left:3px solid var(--signal);background:var(--paper-2);padding:12px 18px;margin:6px 0 18px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;line-height:1.55}
+  .broadcast div{padding:2px 0}
+  .broadcast div::before{content:"\25B8";color:var(--signal);margin-right:8px}
+  ol.qlist{margin:6px 0 16px;padding-left:0;list-style:none;counter-reset:q}
+  ol.qlist li{counter-increment:q;position:relative;padding:5px 0 5px 30px;font-size:16px;font-style:italic}
+  ol.qlist li::before{content:counter(q)".";position:absolute;left:0;font-family:"IBM Plex Mono",monospace;font-style:normal;color:var(--signal);font-weight:600}
+  .classif{margin-top:20px;border:2px solid var(--stamp);background:rgba(165,48,31,.05);padding:15px 18px}
+  .classif .lab{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--stamp);font-weight:600;display:block;margin-bottom:7px}
+  .classif p{margin:0;font-size:15.5px;font-style:italic;line-height:1.5}
+  .dossier-inner h4.dsub{font-family:"Anton",sans-serif;font-weight:400;text-transform:uppercase;font-size:19px;letter-spacing:.01em;line-height:1.05;margin:28px 0 12px;padding-top:15px;border-top:1px solid var(--rule);color:var(--ink)}
+  ul.dlist{margin:6px 0 16px;padding-left:0;list-style:none}
+  ul.dlist li{position:relative;padding:4px 0 4px 22px;font-size:16px}
+  ul.dlist li::before{content:"\25AA";position:absolute;left:2px;top:6px;color:var(--stamp);font-size:12px}
+  ol.dlist{margin:6px 0 16px;padding-left:0;list-style:none;counter-reset:d}
+  ol.dlist li{counter-increment:d;position:relative;padding:4px 0 4px 32px;font-size:16px}
+  ol.dlist li::before{content:counter(d,decimal-leading-zero);position:absolute;left:0;top:5px;font-family:"IBM Plex Mono",monospace;color:var(--signal);font-weight:600;font-size:13px}
+  .pending{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--stamp);border:1.5px dashed var(--stamp);padding:5px 10px;transform:rotate(-1.5deg);margin-bottom:18px}
+  .sigblock{margin-top:22px;border-top:1px solid var(--rule);padding-top:16px}
+  .sigblock .lab{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--stamp);display:block;margin-bottom:8px}
+  .sig{font-family:"Spectral",serif;font-style:italic;font-size:18px;line-height:1.35;border-left:3px solid var(--stamp);padding-left:14px}
+  .sig-attr{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--ink-2);margin-top:8px;letter-spacing:.04em}
+
+  /* ---------- footer ---------- */
+  footer{border-top:3px double var(--ink);max-width:1160px;margin:0 auto;padding:22px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+  a{color:var(--signal)}
+  :focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <span class="status"><span class="dot live"></span>Server status: online</span>
+      <span>Est. 04 · 05 · 2023</span>
+      <span>Filed under: Friendship Maintenance</span>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <div class="file-line">
+      <span>File No. GWTB-27132 &nbsp;//&nbsp; Vol. III</span>
+      <span class="r">Classification: Beautiful Scheduling Failures</span>
+    </div>
+    <h1 class="nameplate">Gaming With<br>the <span class="and">Boys</span></h1>
+    <p class="subhead">A Field Report From the World&rsquo;s Least Efficient Gaming Organization</p>
+    <hr class="rule-fat">
+  </header>
+
+  <section class="band" aria-label="Key figures">
+    <div class="cell"><div class="num">27,132</div><div class="lab">Messages Reviewed</div></div>
+    <div class="cell"><div class="num"><span class="x">&times;</span>211</div><div class="lab">&ldquo;Get On&rdquo;</div></div>
+    <div class="cell"><div class="num"><span class="x">&times;</span>601</div><div class="lab">&ldquo;Join&rdquo;</div></div>
+    <div class="cell"><div class="num">68%</div><div class="lab">Sent by Top 4</div></div>
+    <div class="cell"><div class="num">30+</div><div class="lab">Games Rotated</div></div>
+    <div class="cell"><div class="num">~0</div><div class="lab">Lobbies Assembled On Time</div></div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" id="tab-report" role="tab" aria-selected="true" aria-controls="report">The Report</button>
+    <button class="tab" id="tab-files" role="tab" aria-selected="false" aria-controls="files">Personnel Files <span class="c">14</span></button>
+  </nav>
+
+  <main>
+    <!-- ================= REPORT ================= -->
+    <section class="view active" id="report" role="tabpanel" aria-labelledby="tab-report">
+      <div class="article">
+        <div class="byline">
+          <span class="stamp">Field Report</span>
+          <span>Investigator: Brandon</span>
+          <span>Corpus: Apr 2023 &ndash; present</span>
+        </div>
+        <h2 class="hed">A Small, Unstable Republic Held Together By @Mentions</h2>
+
+        <p>Alright, you beautiful scheduling failures. I read all 27,132 messages. Every &ldquo;get on.&rdquo; Every &ldquo;hold on.&rdquo; Every frantic technical-support request caused by someone downloading a 90&nbsp;GB game on the wrong platform, using the wrong Xbox account, while their sibling occupies the television and their dinner is apparently happening at the exact same time.</p>
+
+        <p>Let me establish the central finding before Theo types &ldquo;Yee&rdquo; and tries to move us along.</p>
+
+        <div class="callout">
+          <span class="k">Central Finding</span>
+          <p>Gaming With the Boys is not a gaming server. It is a friendship group disguised as a series of failed lobby-assembly attempts.</p>
+        </div>
+
+        <p>Sure, there are games. Hundreds of plans for games. Sea of Thieves, Minecraft, Siege, Helldivers, Valheim, Satisfactory, Nuclear Nightmare, RoadCraft, truck sims, Unrailed, Hell Let Loose, V Rising, Grounded, Civ VI, Lethal Company, and whatever Steam sale currently has somebody yelling &ldquo;this is the one, boys.&rdquo; But the actual recurring activity is trying to determine who is available, who is <em>almost</em> available, who is technically available but needs to shower, who has been summoned for dinner, and who claims to be available while clearly playing something else.</p>
+
+        <p>The most common national greeting is not &ldquo;hello.&rdquo; It is &ldquo;get on.&rdquo; It appears 211 times. &ldquo;Join&rdquo; appears 601 times. There are 194 mentions of VC. This group has spent more time negotiating access to games than most governments spend negotiating trade agreements.</p>
+
+        <p>And the numbers do not lie. The top four people account for about 68% of the entire archive. This is not democracy. This is a small, unstable republic held together by @mentions, inside jokes, and the eternal belief that maybe, just maybe, everybody can play at 8:30.</p>
+
+        <div class="act">
+          <div class="eyebrow">Act I</div>
+          <h3>The Sea of Thieves Naval Academy</h3>
+          <p>The documented era opens in April 2023 with Sea of Thieves, which means the server essentially begins as a pirate crew whose greatest enemy is not skeleton galleons, storms, or enemy ships. It is download progress.</p>
+          <p>Someone is at 82%. Someone is at 100%. Someone&rsquo;s dad is on the TV. Someone has finished the tutorial but cannot play because there is &ldquo;no bed.&rdquo; Someone needs to be friends through the Xbox app, but Xbox friendship apparently requires both parties to send requests like two diplomats negotiating a hostage exchange.</p>
+          <p>The group takes this absurdly seriously. Theo appoints roles for a galleon like he is preparing a naval expedition into the Pacific:</p>
+          <p class="pull">&ldquo;Chester mechanic, Robbie crew, Jacob navigator, and me Captain.&rdquo;</p>
+          <p>This is beautiful because it explains everyone immediately. Chester gets put below deck repairing holes because apparently competence is a punishment. Robbie is assigned &ldquo;crew,&rdquo; which is the gaming equivalent of being told your job is vibes. Jacob gets navigator because he asks clarifying questions. Theo declares himself captain because of course he does.</p>
+          <p>They discuss tacking. They debate whether it is spelled &ldquo;tacing.&rdquo; They make plans for a five-person fleet despite the basic technical issue that Sea of Thieves does not work that way. Still, this was the original engine. It taught the server its permanent values: bring people in, panic when the party is full, overreact when somebody leaves, and never let a pile of virtual loot go unsaved.</p>
+        </div>
+
+        <div class="act">
+          <div class="eyebrow">Act II</div>
+          <h3>The Great Game Carousel</h3>
+          <p>Gaming With the Boys does not really abandon games. It rotates through them at high velocity, leaving behind a trail of unfinished worlds, half-installed launchers, and claims that the next game will &ldquo;have so much potential.&rdquo;</p>
+          <p>Sea of Thieves remains the old religion. Minecraft becomes the civic institution. Siege becomes the reliable bad decision. Helldivers becomes the patriotic phase. Valheim and Satisfactory become the &ldquo;this could last forever&rdquo; phase &mdash; which is historically what people say two days before nobody logs on for a month.</p>
+          <p>The pattern never changes:</p>
+          <ol class="steps">
+            <li>A game goes on sale.</li>
+            <li>One member becomes an unpaid marketing representative.</li>
+            <li>Everyone agrees it looks insane.</li>
+            <li>One person does not own it.</li>
+            <li>One person is updating.</li>
+            <li>Someone has dinner.</li>
+            <li>Somebody else is away for the weekend.</li>
+            <li>Two people end up playing Siege.</li>
+          </ol>
+          <p>Siege, in particular, becomes the cockroach of the library: impossible to kill, somehow surviving every genre trend, technical issue, school obligation, and group-wide declaration that everybody is sick of it. By 2025 and 2026 it is basically the server&rsquo;s default emotional support game. Nobody seems completely happy about it, which is probably why it fits.</p>
+        </div>
+
+        <div class="act">
+          <div class="eyebrow">Act III</div>
+          <h3>The Minecraft Constitution</h3>
+          <p>If Sea of Thieves was the naval academy, Minecraft was the government. By 2024, the boys have discovered the true purpose of a Minecraft server: creating a functioning economy, then immediately ruining it through property disputes, theft accusations, revenge plots, livestock incidents, trade negotiations, and court cases conducted in Discord paragraphs.</p>
+          <p>Robbie opens a general store. Orlando becomes infrastructure and mod-list command. There are announcements, inventories, server addresses, CurseForge instructions, businesses, and what appears to be a functioning local economy. Then, inevitably, there is conflict.</p>
+          <p class="pull">People who struggle to type &ldquo;you&rdquo; correctly will suddenly produce a 143-word statement regarding damages, diamonds, horses, and burning houses.</p>
+          <p>Somebody steals something. Somebody retaliates. Somebody writes a declaration. Somebody writes a rebuttal to the declaration. At one point the server&rsquo;s argumentative style becomes so advanced that it evolves into mock essays about the proper length of Discord messages. This is where Gaming With the Boys graduates from &ldquo;friends playing games&rdquo; into &ldquo;a loose city-state with no constitution and too many explosives.&rdquo;</p>
+        </div>
+
+        <div class="xref">
+          <span class="t">The Core Dossiers &mdash; 14 subjects on file</span>
+          <button id="goto-files">Open Personnel Files &rarr;</button>
+        </div>
+
+        <div class="verdict">
+          <div class="eyebrow">The Final Ruling</div>
+          <h3>The Boys Are Still Gaming</h3>
+          <p>Here is the nice part, unfortunately. Underneath all the dumb jokes, arguments, terrible plans, and the occasional message that should have been intercepted by a responsible adult, there is a very clear pattern: people keep coming back.</p>
+          <p>They come back after school. After band. After chores. After trips. After a game dies. After a Minecraft war. They come back to send a picture, complain about a download, ask who is on, or simply type &ldquo;bro.&rdquo; It is not a place where people reliably play the same game. It is a place where people maintain a shared world. Games are just the excuse. The actual product is <em>proximity</em> &mdash; being around, being pingable, and knowing that eventually somebody will answer.</p>
+          <p style="margin-bottom:0">The games change. The lobby fills and empties. The downloads remain catastrophic. But the boys are still gaming. <span class="mono" style="color:var(--stamp)">&mdash; end of report.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PERSONNEL FILES ================= -->
+    <section class="view" id="files" role="tabpanel" aria-labelledby="tab-files">
+      <div class="files-head">
+        <div class="byline"><span class="stamp">Personnel</span><span>Ranked by message volume</span></div>
+        <h2 class="hed">The Core Dossiers</h2>
+        <p>Fourteen subjects on file. Open any file to read the subject&rsquo;s complete field report. Every server needs one person who makes things happen, one who keeps the plans alive, one who communicates entirely in three-word bursts, and roughly eleven others who turn a random Tuesday night into a full-scale operation.</p>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--online)"></span>Founding member</span>
+          <span><span class="dot" style="background:var(--idle)"></span>Later expansion</span>
+          <span><span class="dot" style="background:var(--signal)"></span>Non-human asset</span>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Gaming With the Boys &mdash; Field Report Vol. III</span>
+    <span>Two people are currently playing Siege</span>
+  </footer>
+
+<script>
+  /* ---------- tabs ---------- */
+  const tabs = {report: document.getElementById('tab-report'), files: document.getElementById('tab-files')};
+  const views = {report: document.getElementById('report'), files: document.getElementById('files')};
+  function show(name){
+    for(const k in tabs){
+      const on = k===name;
+      tabs[k].setAttribute('aria-selected', on);
+      views[k].classList.toggle('active', on);
+    }
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  tabs.report.addEventListener('click', ()=>show('report'));
+  tabs.files.addEventListener('click', ()=>show('files'));
+  document.getElementById('goto-files').addEventListener('click', ()=>show('files'));
+
+  /* ---------- personnel data ----------
+     full: array of blocks. String = paragraph. {cmds:[...]} = command list.
+     pending:true  -> file shows an interim blurb + "awaiting full report" stamp.
+     To slot in a detailed writeup later, replace `full` and remove `pending`. */
+  const roster = [
+    {code:'01', user:'Fern518', alias:'"Chester"', status:'on',
+     title:'The Server&rsquo;s Dept. of Infrastructure, Time-Zone Abuse &amp; Self-Reported Siege Greatness', msgs:'7,610', share:'28%',
+     tags:['Infrastructure','Governor','Honorary Brit','Siege Champ #1'],
+     full:[
+       "Chester was not born in Britain. He is British by prolonged exposure.",
+       "He spent enough time on the England school calendar, operating eight hours ahead of Orcas and talking about eventually getting back home, that the server had no choice but to promote him into the Three Prominent Brits. He is the honorary third representative: American hardware, British school schedule, and the sleep habits of somebody who thinks a 4:00&nbsp;a.m. Minecraft infrastructure proposal is a reasonable use of consciousness.",
+       "And &ldquo;unreasonably late&rdquo; is not exaggeration. During the UK era, Chester casually admitted he had been awake for roughly 30 hours and was &ldquo;very sleep deprived.&rdquo; Then, at 4:23 in the morning, he announced a Minecraft Realm plan. At 4:55, he proposed a shopping district connected to everyone&rsquo;s bases by minecart system. This is not insomnia. This is municipal planning after the human brain has left the chat.",
+       "The group gets to sleep. Chester gets ideas.",
+       "He is the sort of person who sees a Minecraft world and does not think, <em>I should build a house.</em> He thinks, <em>this place needs commerce, transport, public works, judicial infrastructure, food vending machines, and an election system.</em> He became the server owner, self-appointed governor, emergency mayor, tax-policy writer, courtroom architect, and bomb-disposal authority. The moment the Minecraft realm developed property disputes, revenge plots, and TNT incidents, Chester did not merely complain. He built a court.",
+       "This is Chester&rsquo;s most important trait: he cannot leave anything as &ldquo;just a game.&rdquo;",
+       "Sea of Thieves needed crew roles, repairs, boat logistics, and Xbox troubleshooting. Minecraft needed an economy and government. A new survival server needed a custom dedicated hardware setup. He literally worked on a Raspberry Pi Minecraft server and 3D-printed a redstone-ore-themed case so the group would not have to keep paying for hosting. That is not a normal level of commitment to friends griefing each other in block game. That is civic engineering.",
+       "He also repeatedly becomes the unpaid technical-support line. Early on, while everyone else was struggling to join Sea of Thieves, Chester was writing out the whole Xbox-app, Game Bar, invite-and-friend-request procedure step by step. In 2024, he invited people into a Unity game-development project, bought terrain-generation tools, offered seats, and asked friends to help with music, textures, models, and ideas. He has never seen a group activity he could not accidentally turn into a production pipeline.",
+       {h:"Siege: A Completely Independent and Totally Unbiased Evaluation"},
+       "Chester&rsquo;s relationship with Rainbow Six Siege is complicated only if you care about evidence. His own official statement was:",
+       {broadcast:["&ldquo;im the best player in siege&rdquo;"]},
+       "Then he upgraded the claim to future Diamond 1, then Champion 1, then essentially Champion #1. An ambitious man. A visionary. A person who looked at the ranked ladder and saw it less as a system than as an administrative error that would eventually correct itself.",
+       "To be fair, there is at least some supporting testimony. He once went 12&ndash;6 in a ranked game and immediately launched a full legal appeal against Ranked 2.0 because he got less RP than Caden, despite Caden putting up a worse stat line. The counter-evidence is that Chester was, by his own account, stuck in Copper 3 at the time. So the official finding is:",
+       "<strong>Mechanically dangerous. Statistically suspicious. Spiritually Champion 1.</strong>",
+       "He is the kind of Siege player who will announce &ldquo;your favorite Siege player just hopped on,&rdquo; complain that the entire ranked economy is broken, then still be back the next day asking who is available. Siege does not make Chester happy. Siege makes Chester committed.",
+       {h:"The ChestersInsta Incident"},
+       "Calling it an Instagram scandal is technically generous. It was more like a multi-week hostage crisis between Chester and Meta&rsquo;s automated systems.",
+       "But here&rsquo;s the thing that makes you genuinely unhinged: your relationship with Instagram. You got banned &mdash; repeatedly &mdash; by the platform&rsquo;s automated moderation, which could not be talked out of flagging what you swear was just a photo of yourself taking a leak with nothing actually showing. And instead of, I don&rsquo;t know, stopping, you factory reset your phone three times, made account after account, and got device-banned into oblivion. Your own words:",
+       {broadcast:["&ldquo;i shouldn&rsquo;t have called u hot&rdquo;","&ldquo;if my new one gets banned it&rsquo;s genuinely over for zuckerberg&rdquo;","&ldquo;i&rsquo;m planning his assasination&rdquo;"]},
+       "The dedication to reels is unmatched. You literally asked people to screen-share so they could scroll reels for you during your 24-hour withdrawal. You are an addict and I respect the honesty.",
+       "The funniest part is that the alleged bans kept coming. Chester later said the original account had been getting banned about every three days, which is an absurd rate of platform hostility for a person whose primary crime appears to have been wanting to watch reels in peace.",
+       "The server&rsquo;s reaction was appropriately compassionate for about seven seconds before everyone started treating it as a recurring weather event:",
+       {broadcast:["&ldquo;Chester on Siege before Chester on Instagram.&rdquo;"]},
+       "That is brutal. Also accurate.",
+       {h:"The Actual Record"},
+       "Out of 27,132 messages in the archive, Chester sent 7,610&mdash;about 28% of the entire server. He personally authored 82 of the group&rsquo;s 211 &ldquo;get on&rdquo; messages.",
+       "That means nearly one out of every three messages in Gaming With the Boys comes from the same person who is simultaneously trying to organize a lobby, explain an install, pitch a new game, redesign a Minecraft economy, develop a Unity project, or convince someone that they should absolutely abandon their current activity and play Siege instead.",
+       "He is not simply active. He is infrastructure."
+     ],
+     sig:"&ldquo;im the best player in siege&rdquo;", attr:"Official statement &mdash; issued while ranked Copper 3",
+     classif:"Honorary Brit. Sleep-schedule criminal. Minecraft governor. Server technician. Game-dev instigator. Siege Champion #1 according to the only source willing to make that claim. Survivor of the ChestersInsta device-ban war. The loudest and most operationally useful person in the server, which is unfortunate for everyone else because it means that whenever Chester gets an idea, the group is about to have a new project."},
+
+    {code:'02', user:'Sithdata', alias:'"Caden"', status:'on',
+     title:'The Human Push Notification Nobody Can Fully Mute', msgs:'4,624', share:'17%',
+     tags:['Human @everyone','Steam Evangelist','Perpetual ETA'],
+     full:[
+       "Caden is not the server&rsquo;s leader. He is not its technician. He is not even always physically available.",
+       "He is the <strong>notification</strong>.",
+       "Out of 27,132 messages, Caden fires off 4,624&mdash;about 17% of the archive&mdash;which means nearly one in every six messages is either him asking who is on, trying to make people buy a game, saying &ldquo;join general,&rdquo; or explaining why he will be available in &ldquo;a couple minutes&rdquo; after completing a side quest that would embarrass an NPC.",
+       "Caden joined the documented server fifteen seconds after Chester, which is fitting. Fern built the infrastructure; Caden arrived immediately afterward to stand in the doorway yelling, &ldquo;Does anyone want to play?&rdquo;",
+       {h:"The Caden Minute"},
+       "A normal minute has sixty seconds.",
+       "A <strong>Caden Minute</strong> is a flexible unit of time lasting anywhere from two minutes to the full lifespan of a household inconvenience.",
+       "He will be on &ldquo;in a couple minutes.&rdquo; Then he has to wash the dog. Then he has to wait for his brother to finish Fortnite. Then the brother is apparently doing well, which Caden describes as unfortunate because it means he will not die quickly enough to surrender the screen. This is not a gaming schedule. This is a hostage negotiation conducted from inside a suburban family home.",
+       "His personal raid bosses include:",
+       {ul:["Dog hygiene","Brother Fortnite","Dinner","Showers","Family plans","Being &ldquo;at the shitter&rdquo;","Whatever fresh disaster has convinced him that basic availability is a myth"]},
+       "At one point, when pinged, the man simply announced: &ldquo;Ok the shitter. Be back soon.&rdquo; No explanation. No dignity. Just a status update from the front lines of bowel logistics.",
+       "Caden does not ghost you. That would require decisiveness. He gives you hope, then lets reality slowly beat it to death with a wet towel.",
+       {h:"Steam&rsquo;s Most Aggressive Unpaid Salesman"},
+       "Caden does not recommend games. He recruits.",
+       "When Helldivers 2 came out, he addressed everyone with the ability to purchase it and ordered them to do so. When people objected to spending $40, Caden&rsquo;s rebuttal was basically &ldquo;your financial caution is irrelevant; buy it and play with me.&rdquo; He then tried to negotiate with Orlando&rsquo;s &ldquo;hard maybe&rdquo; as though it were an arms treaty.",
+       "This is Caden&rsquo;s spiritual calling: finding a game he likes, then making sure everyone else feels emotionally responsible for owning it.",
+       "Helldivers. Valheim. Grounded. Satisfactory. Marvel Rivals. Deadlock. Siege. It does not matter. The cycle is always the same:",
+       {ol:["Caden discovers a game.","Caden becomes convinced it will save the friend group.","Everyone says maybe.","Caden begins pleading.","Two people buy it.","The group plays for three weeks.","Somebody asks whether anyone wants to run Siege."]},
+       "His sales style has the warmth of a pyramid scheme run from a gas-station bathroom. He will call a game fun, ignore every objection, reduce your life choices to &ldquo;join general,&rdquo; and then hit you with &ldquo;pwease&rdquo; once the resistance becomes serious.",
+       {h:"Sithdata: A Username That Promised Villainy and Delivered Lobby Management"},
+       "&ldquo;Sithdata&rdquo; sounds like an encrypted Imperial database. It sounds like Darth Vader&rsquo;s Google Drive. It sounds like a guy who should be leaking Death Star blueprints&mdash;not asking whether everyone wants to play Grounded.",
+       "And yet Caden&rsquo;s actual power is not evil. It is mild, relentless neediness.",
+       "He is the type of guy who sees three people already doing something else and thinks, <em>perfect, that is one group invite away from becoming my preferred game.</em> He does not view friends as people with independent schedules. He views them as available party slots who have temporarily forgotten their duty.",
+       "When nobody responds, Caden&rsquo;s emotional range is immediate and spectacular: one second he is asking politely, the next he is acting like the group has personally sabotaged his life by refusing to join a Marvel Rivals lobby.",
+       "He has the energy of a Labrador retriever with a Discord account and absolutely no shame.",
+       {h:"The Custom Emoji Incident"},
+       "Every long-running server eventually produces monuments to its members. Chester gets infrastructure. Tristan gets quotes. Nuayem gets CODE RAINBOW.",
+       "Caden gets turned into a custom emoji because someone took an especially cursed .5 photo of him.",
+       "His response was not outrage. It was not legal action. It was &ldquo;I look so chopped,&rdquo; followed shortly by an attempt to launch a bounty hunt for humiliating photos of Chester. That is Caden in miniature: publicly executed by a camera lens, immediately tries to turn the firing squad around.",
+       "A man whose face got converted into server currency and whose first instinct was revenge. Beautiful.",
+       {h:"The Annoying Part: He Is Actually Important"},
+       "Here is the awful truth. Caden is one of the reasons the server keeps moving.",
+       "He was there for the original Sea of Thieves chaos, helping form crews, choosing ships, joining galleons, and showing up whenever the group needed one more person to turn &ldquo;maybe later&rdquo; into an actual session. He keeps pitching games, keeps asking people to join, keeps returning after his latest domestic side quest, and keeps dragging the group toward another night of something.",
+       "Without Caden, Gaming With the Boys would have more peace, more silence, fewer forced purchases, and probably healthier sleep schedules.",
+       "It would also have substantially fewer games played."
+     ],
+     sig:"&ldquo;Ok the shitter. Be back soon.&rdquo;", attr:"Status update from the front lines of bowel logistics",
+     classif:"Human @everyone ping. Perpetual ETA. Dog-bath survivor. Brother-Fortnite victim. Steam&rsquo;s least subtle evangelist. The man who can turn &ldquo;I might play later&rdquo; into a full emotional support campaign. Somehow both a crucial founding piece of the group and the reason half the group wants to put their phone in airplane mode."},
+
+    {code:'03', user:'lemons', alias:'"Max"', status:'on',
+     title:'The Accelerator Pedal', msgs:'3,280', share:'12%',
+     tags:['Velocity','SoT Host'],
+     full:[
+       "Max arrives early in the documented record and promptly becomes responsible for 3,280 messages. He is one of the people who makes the server feel alive rather than merely organized.",
+       "lemons has the rare ability to go from &ldquo;I&rsquo;m updating my game&rdquo; to an extended formal apology, then back to &ldquo;sloop?&rdquo; in the same afternoon. He is a short-message specialist who periodically transforms into a Victorian correspondence clerk. His writing style is chaos with occasional bursts of surprising effort.",
+       "He is also one of the server&rsquo;s major &ldquo;get on&rdquo; contributors, with 55. Where Fern is the emergency broadcast system, lemons is the person knocking on the door immediately afterward asking whether everybody is ready yet.",
+       "He provides velocity. Not stability. Not clarity. Velocity."
+     ],
+     sig:"&ldquo;fort of fortune spawned on my server @everyone&rdquo;", attr:"The Bat-Signal of the SoT era"},
+
+    {code:'04', user:'Theo', alias:'Founding Captain', status:'on',
+     title:'Captain Lag Spike, Server Gremlin &amp; Ubisoft&rsquo;s Favorite Casualty', msgs:'2,913', share:'11%',
+     tags:['Command Interface','Lag Spike','Admin Gremlin','Wordle Assassin'],
+     full:[
+       "Theo is one of those people who makes you question whether a person can be personally cursed by an internet connection.",
+       "Not just have bad Wi-Fi. Not occasionally lag. Cursed.",
+       "The man treats a stable connection like a limited-time event. When the internet works, everyone is apparently out of the house. When everyone is ready for Siege, the Xbox crashes. When the game reconnect feature gets announced, Theo&rsquo;s first question is basically, &ldquo;So when my internet inevitably dies, will I still get banned?&rdquo; That is not hypothetical planning. That is a man describing his natural habitat.",
+       "Theo&rsquo;s Siege career is best understood as a long-running legal dispute between himself, Ubisoft, his router, the Xbox servers, and occasionally his own family. At various points, he has:",
+       {ul:["Had the Xbox crash in the middle of a match and been unable to reconnect.","Been put on ban countdowns because the game decided he had left.","Fallen back to &ldquo;Dishonorable&rdquo; status without knowing why.","Had his Wi-Fi crash again and apparently wipe out a whole set of logs.","Had a ranked ban after his sister took the Wi-Fi router.","Watched an 18&nbsp;GB update become an all-day project because his ping was so bad.","Experienced the one rare moment of good ping, only for nobody else to want to play Siege."]},
+       "That last one is particularly cruel. Theo finally gets an empty house, good ping, and the sacred conditions necessary for a normal Rainbow Six session. He pings everyone. Nobody bites. Somewhere, his router probably laughed.",
+       "The group&rsquo;s most optimistic version of a Theo Siege session is:",
+       {ol:["Theo joins.","Theo says &ldquo;Yesssss.&rdquo;","Somebody loads ranked.","Theo freezes in place.","Theo gets removed from the lobby.","Ubisoft issues him a punishment usually reserved for abandoning a NATO operation.","Theo is forced to watch or play something else while telling everyone the game is garbage."]},
+       "And the terrible part is: he is usually right. Siege&rsquo;s abandonment system has probably done more damage to Theo&rsquo;s reputation than any actual bad round ever could.",
+       {h:"The Command Language"},
+       "Theo sent 2,913 messages&mdash;fourth most in the archive&mdash;but somehow manages to communicate like an old Xbox controller whose left stick only works in four directions.",
+       {cmds:["Yee.","K.","Bruh.","Join.","Hold on.","Ping."]},
+       "That is his entire political platform.",
+       "Theo does not write messages. He releases field commands. &ldquo;Join VC&rdquo; is not a suggestion. &ldquo;Hold on&rdquo; could mean thirty seconds, thirty minutes, or that the connection has achieved sentience and begun rearranging his household electronics. He has sent &ldquo;K&rdquo; or &ldquo;ok&rdquo; over a hundred times, which means his most important contribution to language is acknowledging that other people have spoken.",
+       "This is why he is a gremlin rather than a normal member. He is never fully absent. He simply appears at intervals, types a one-word instruction, causes confusion, gets disconnected, and disappears again into the ethernet void.",
+       {h:"Captain Theo: The Sea of Thieves Dictatorship"},
+       "Before Siege became his personal torment chamber, Theo was captain. Not metaphorically. He saw a Sea of Thieves galleon and immediately arranged the labor force:",
+       {broadcast:["&ldquo;Chester mechanic Robbie crew, Jacob navigator, and me Captain.&rdquo;"]},
+       "Naturally.",
+       "Theo also saved toward the 500,000 gold needed for a galleon, because his dream was not simply to play with the group. His dream was to put all of them on one enormous ship and sail directly into whatever disaster happened to be nearby.",
+       "He understood the true purpose of the galleon: big boat, big guns, four people yelling at once, and enough deck space for everyone to blame everyone else when the ship sinks.",
+       "To his credit, the role assignment was not completely insane. Chester gets repairs because he is competent and therefore punished. Jacob gets navigation because somebody needs to know what words mean. Robbie gets &ldquo;crew,&rdquo; which is a role so broad it can mean anything from sail management to firing cannons to being emotionally present. Theo takes the wheel.",
+       "The man did not want a friend group. He wanted a naval hierarchy.",
+       {h:"Other Achievements, Crimes, and Dietary Accomplishments"},
+       "Theo has also apparently become a server owner or at least an admin powerful enough that people ask him for permissions to kick soundboard spammers from VC. This is deeply concerning, because giving a gremlin moderation authority is like handing a raccoon the keys to a convenience store. Still, he has apparently survived the responsibility.",
+       "He is also quietly decent at Wordle. While the rest of the group turns daily puzzle guesses into a public embarrassment, Theo has popped up with 5/6 and 6/6 crowns. The only reliable connection he has may be between his brain and a five-letter word.",
+       "And then there is the bulk.",
+       "At one point Theo reported consuming a pound of orange chicken, a macaroni-and-cheese burger, and a C4 in one day, before announcing a weight of 137 pounds. This is not nutrition. This is a chemistry experiment sponsored by a gas station. Still, Fern declared it a common Theo W, so apparently the server recognizes this as legitimate athletic progress."
+     ],
+     sig:"&ldquo;Yee.&rdquo;", attr:"Field command &mdash; one of 2,913",
+     classif:"Sea of Thieves captain. Siege abandonment-system victim. One-word communications specialist. Admin gremlin. Part-time Wordle assassin. Full-time enemy of broadband infrastructure. The only person who can be banned from a game more consistently than he is defeated in it."},
+
+    {code:'05', user:'Le Tesh', alias:'🇬🇧 "Nuayem"', status:'idle',
+     title:'The British Siege Emergency Broadcast System', msgs:'1,829', share:'—',
+     tags:['Siege Believer','CODE RAINBOW','Night Shift'],
+     full:[
+       "Nuayem is one of the three prominent British representatives in Gaming With the Boys, which means the server has had to learn that &ldquo;anyone on tonight?&rdquo; is not a simple question. It is an international diplomatic incident involving time zones, school schedules, sleep deprivation, and somebody in Britain deciding that 5:00&nbsp;a.m. is a perfectly normal time to begin a ranked session.",
+       "He is the server&rsquo;s Bangladeshi immigrant turned British night-shift menace: a man who has crossed countries, cultures, and apparently every medically recommended sleep boundary in pursuit of one more Siege stack.",
+       "Most people see &ldquo;Siege servers are back&rdquo; and think, <em>nice, maybe I&rsquo;ll play later.</em> Nuayem sees it and activates a national emergency system:",
+       {broadcast:["&ldquo;CODE RAINBOW.&rdquo;","&ldquo;I REPEAT.&rdquo;","&ldquo;CODE RAINBOW.&rdquo;","&ldquo;operation be lifeless till 5 am is a go people.&rdquo;"]},
+       "That is not an invitation. That is a mobilization order.",
+       "CODE RAINBOW is arguably his greatest contribution to the server&rsquo;s military doctrine. It means Siege is available, all ordinary human responsibilities are suspended, and everyone within pinging distance is expected to lock in. Dinner can wait. Sleep can wait. Family can wait. The only thing that matters is whether Gabe, Tristan, Caden, Theo, Chester, or whichever poor soul is online can form a stack before Ubisoft finds another reason to take the servers down.",
+       "Nuayem is not just a Siege player. He is a Siege <strong>believer</strong>. There are people who play Siege because their friends are on. Then there is Nuayem, who speaks about Siege like an old veteran returning to the front. When the servers are down, he promises revenge. When they are back, he calls the code. When someone is unavailable, he types &ldquo;LOCK IN TWIN WYA&rdquo; with the urgency of a commander whose reinforcements have missed extraction.",
+       "And, inconveniently for everyone who wants to roast him, he is usually carrying.",
+       "The group can joke all it wants, but the record shows the usual result: Nuayem gets on, the stack forms, and suddenly somebody is reporting a 4&ndash;0. He is the person you want on your side when the lobby gets serious&mdash;the one capable of turning a casual &ldquo;you down?&rdquo; into a full tactical operation and then actually backing it up once the round begins.",
+       "His relationship with sleep is less impressive.",
+       "The server has repeatedly had to intervene because Nuayem treats rest like an optional side quest. In one exchange, he openly translates &ldquo;play later&rdquo; into &ldquo;you want me to stay up all night again,&rdquo; then reassures everyone that six hours of sleep is &ldquo;fine ig.&rdquo; Fern immediately calls out the cruelty of enabling this behavior, which tells you the group has seen this exact ritual before.",
+       "This is why Nuayem occupies such a specific role in the group: he is the late-night accelerant. The American side of the server is starting to get tired, somebody has school or work tomorrow, Gabe is vaguely considering bed, and then Nuayem appears from across the Atlantic with the digital equivalent of a Red Bull in each hand.",
+       "&ldquo;Siege?&rdquo;",
+       "And suddenly there is a stack.",
+       "He also has a gift for making the entire server feel like it is one group chat away from disaster. A normal conversation about somebody being tired becomes a full argument about why they should be on Siege anyway. A missing teammate becomes &ldquo;when the world needed him most he disappeared.&rdquo; A plan to play one game becomes a campaign to keep everyone awake until sunrise."
+     ],
+     sig:"&ldquo;operation be lifeless till 5 am is a go people.&rdquo;", attr:"Mobilization order, 5:00 AM GMT",
+     classif:"The British special-forces operative of Gaming With the Boys. Founder of CODE RAINBOW. Carrier of Siege lobbies. Enemy of responsible sleep schedules. One of the few people who can make &ldquo;the servers are up&rdquo; sound like a call to war."},
+
+    {code:'06', user:'MerlotFofto', alias:'🍷 "Tristan"', status:'idle',
+     title:'The Quote Book&rsquo;s Most Renewable Resource', msgs:'1,288', share:'—',
+     tags:['Quote Book','Chaos Multiplier','Siege'],
+     full:[
+       "Tristan is not merely a member of Gaming With the Boys. Tristan is an environmental hazard with Discord Nitro.",
+       "Every group has a person whose messages make everyone stop, stare at the screen, and ask one of two questions:",
+       {list:["&ldquo;Did he actually just say that?&rdquo;","&ldquo;Can somebody add that to the quote book?&rdquo;"]},
+       "That person is Tristan.",
+       "He operates in a very specific mode of conversation: completely normal for several minutes, possibly even helpful, and then suddenly he says something so wildly phrased that Fern, Gabe, and Caden immediately begin treating it like evidence in a criminal trial. At one point, Tristan tried to deny one of his own quotes by calling it AI-generated. The group&rsquo;s response was essentially: &ldquo;An AI detector would return 120% Tristan.&rdquo; Which is devastating, because it is also completely accurate.",
+       "Tristan&rsquo;s greatest skill is escalation. He does not enter a joke politely; he kicks the door off its hinges, announces he has &ldquo;a license to kill&rdquo; after passing his driving test, tells everyone to watch out, and then casually mentions that he technically beat Gabe because he only needed two tries. That is the MerlotFofto experience: ordinary life event, immediately reframed as a public danger announcement.",
+       "He is also one of the server&rsquo;s rare people capable of combining absolute goblin behavior with occasional genuine culture. One minute he is declaring himself the &ldquo;world class Wordle man&rdquo; and threatening to switch up on his day ones because he got a good result. The next, he is earnestly trying to watch every classic movie imaginable&mdash;working through <em>Zodiac</em>, <em>The Godfather</em>, <em>Interstellar</em>, and a growing list of films he thinks he should have seen by now. This is not a contradiction. It is a complete personality.",
+       "In the gaming ecosystem, Tristan is a natural five-stack organism. He is particularly attached to Siege, where he appears alongside Gabe often enough to function like a paired species. He will ask who is on, announce that they have a full squad, and become visibly irritated when the group cannot coordinate fast enough to honor the sacred ritual of getting everybody into voice chat.",
+       "But beneath the chaos, Tristan is also weirdly one of the more generous people in the group. When somebody was having trouble sending money, he casually offered to cover the situation &ldquo;till Christmas,&rdquo; then immediately ruined the wholesome moment with a cursed joke and recoiled from it himself. This is basically his entire personality in one sequence: helpful instinct, catastrophic delivery, instant self-awareness, no actual damage done.",
+       "Tristan is not the logistical center of the group like Chester. He is not the captain-command interface like Theo. He is not the persistent co-pilot like Caden.",
+       "He is the chaos multiplier.",
+       "He is the guy whose quote appears three months later with no context and still gets a reaction. He is the guy who gets muted and immediately makes it everyone&rsquo;s problem. He is the guy who can turn a normal R6 invite into a hostage negotiation, a driving test into a statewide alert, and a quote book into a personal monument."
+     ],
+     sig:"&ldquo;An AI detector would return 120% Tristan.&rdquo;", attr:"The group, entering his own quote into evidence",
+     classif:"Loud, quotable, intermittently cultured, dangerously online, and exactly the kind of person every Discord server needs&mdash;provided someone else has moderation permissions."},
+
+    {code:'07', user:'Jacob', alias:'Founding member', status:'on',
+     title:'The Minister of Clarification', msgs:'1,056', share:'—',
+     tags:['Essays','Navigator'],
+     full:[
+       "Jacob has fewer messages than the heavy hitters, but he is disproportionately important because he is where the server&rsquo;s nonsense goes to become language.",
+       "He asks questions. He wants definitions. He notices spelling mistakes. He then takes those spelling mistakes and stretches them into elaborate bit-based theology. The &ldquo;tacing&rdquo; incident alone is basically a peer-reviewed study in how a simple typo can become a fifteen-minute group event.",
+       "Jacob is also the group&rsquo;s certified formal writer. When everybody else is throwing out fragments, he can produce a fully formed mock essay about why people should not write essays in Discord. That contradiction is not a flaw. It is art.",
+       "He is the navigator not because he necessarily knows where the ship is going, but because he is the only one willing to ask whether anyone knows what the word &ldquo;tacking&rdquo; means."
+     ],
+     sig:"&ldquo;Just finished the first draft of the 5 paragraph essay.&rdquo;", attr:"During prime gaming hours"},
+
+    {code:'08', user:'GabeRunsTrack', alias:'Later expansion', status:'idle',
+     title:'The Voice of Reason', msgs:'894', share:'—',
+     tags:['Practical','Grammar'], pending:true,
+     full:[
+       "GabeRunsTrack brings a calming, practical tone when the group needs it. He is one of the few people who can discuss games, disagreement, and actual feelings without turning everything into a public trial."
+     ],
+     sig:"&ldquo;didn&rsquo;t know liking grammar was a twinkie thing&rdquo;", attr:"In his own defense"},
+
+    {code:'09', user:'Robbie', alias:'Founding member', status:'on',
+     title:'The Original Xbox Casualty', msgs:'758', share:'—',
+     tags:['Downloads','Retail'],
+     full:[
+       "Robbie is an early pillar of the Sea of Thieves era. His story is one of technical adversity: downloads, no monitor, a dad using the television, two accounts, party confusion, and the immortal problem of needing to get someone else off the Xbox first.",
+       "But Robbie persists. He plays. He wants cannons. He wants the crow&rsquo;s nest. Then, in Minecraft, he becomes a businessman running Robbie&rsquo;s Saloon General Store, which is exactly the sort of career arc this server produces: first you cannot get into the party, then two years later you are managing retail inventory."
+     ],
+     sig:"&ldquo;82%.&rdquo;", attr:"Status update, in increments"},
+
+    {code:'10', user:'Lamai', alias:'Later expansion', status:'idle',
+     title:'Founder of the Legal Tradition', msgs:'721', share:'—',
+     tags:['Griefer','Litigant'], pending:true,
+     full:[
+       "Lamai arrives in the Minecraft-government period and contributes to the group&rsquo;s legal tradition. He is proof that no server with diamonds, horses, houses, and explosives will ever know peace."
+     ],
+     sig:"&ldquo;I get banned if I kill anyone 😭&rdquo;", attr:"Defense statement"},
+
+    {code:'11', user:'cherz nuots', alias:'Later expansion', status:'idle',
+     title:'The Next Generation', msgs:'544', share:'—',
+     tags:['Nocturnal','Shorthand'], pending:true,
+     full:[
+       "cherz nuots represents the later generation of the server: more chaotic shorthand, more modern game chatter, and the same fundamental ritual of telling people to get online &mdash; usually at an hour that concerns me."
+     ],
+     sig:"&ldquo;BLACK ICE!!!&rdquo;", attr:"4:11 AM, unprovoked"},
+
+    {code:'12', user:'booger_licker', alias:'Later expansion', status:'idle',
+     title:'The Legal Tradition, Cont&rsquo;d', msgs:'381', share:'—',
+     tags:['Explosives','Trust Issues'], pending:true,
+     full:[
+       "booger_licker arrives in the Minecraft-government period and contributes to the group&rsquo;s legal tradition. Also proof that no server with diamonds, horses, houses, and explosives will ever know peace &mdash; he once volunteered to build the modpack and then admitted, mid-project, that he had never made one in his life."
+     ],
+     sig:"&ldquo;I&rsquo;ve never made a modpack in my life... ever&rdquo;", attr:"Post-acceptance disclosure"},
+
+    {code:'13', user:'Orlando', alias:'Founding member', status:'on',
+     title:'Infrastructure Command', msgs:'343', share:'—',
+     tags:['Mods','Servers'], pending:true,
+     full:[
+       "Orlando is infrastructure. Mods, servers, addresses, setup instructions: this person does not merely play Minecraft; he makes sure Minecraft exists for everyone else."
+     ],
+     sig:"&ldquo;oh i cooked&rdquo;", attr:"Immediately after cooking"},
+
+    {code:'—', user:'Wordle', alias:'Non-human asset', status:'bot',
+     title:'Honorary Member', msgs:'366', share:'—',
+     tags:['Daily Ritual','Posts Squares'], bot:true, pending:true,
+     full:[
+       "Wordle deserves honorary membership. At a certain point, the server adds enough daily ritual that a puzzle bot becomes a recurring cast member. That is growth. Or decline. I am not sure. Pass the lasagna."
+     ],
+     sig:"🟩🟩🟨⬜⬜", attr:"Every single day, without fail"}
+  ];
+
+  function renderFull(blocks){
+    return blocks.map(b=>{
+      if(typeof b === 'string') return `<p>${b}</p>`;
+      if(b.cmds) return `<div class="cmds">${b.cmds.map(c=>`<span class="cmd">${c}</span>`).join('')}</div>`;
+      if(b.broadcast) return `<div class="broadcast">${b.broadcast.map(l=>`<div>${l}</div>`).join('')}</div>`;
+      if(b.list) return `<ol class="qlist">${b.list.map(i=>`<li>${i}</li>`).join('')}</ol>`;
+      if(b.h) return `<h4 class="dsub">${b.h}</h4>`;
+      if(b.ul) return `<ul class="dlist">${b.ul.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+      if(b.ol) return `<ol class="dlist">${b.ol.map(i=>`<li>${i}</li>`).join('')}</ol>`;
+      return '';
+    }).join('');
+  }
+
+  const grid = document.getElementById('grid');
+  roster.forEach(p=>{
+    const initial = p.user.replace(/[^A-Za-z]/g,'').charAt(0).toUpperCase() || '?';
+    const el = document.createElement('article');
+    el.className = 'file' + (p.bot ? ' bot' : '');
+    el.innerHTML = `
+      <div class="badge">
+        <div class="file-top">
+          <div class="avatar">${initial}<span class="st ${p.status}"></span></div>
+          <div class="who">
+            <div class="rankcode">Rank ${p.code} · Subject on file</div>
+            <div class="uname">${p.user}</div>
+            <div class="alias">${p.alias}</div>
+          </div>
+        </div>
+        <div class="role">${p.title}</div>
+        <div class="metrics">
+          <div class="metric"><div class="v">${p.msgs}</div><div class="l">Messages</div></div>
+          <div class="metric"><div class="v">${p.share}</div><div class="l">Of Archive</div></div>
+        </div>
+        <div class="tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        <button class="openfile" aria-expanded="false"><span class="arw">&rsaquo;</span><span class="lbl">Open full file</span></button>
+      </div>
+      <div class="dossier">
+        <div class="dossier-inner">
+          <div class="fhead"><span>Case File ${p.code} &mdash; ${p.user}</span><span class="cls">${p.pending?'Interim summary':'Full report'}</span></div>
+          ${p.pending?'<span class="pending">Awaiting full field report</span>':''}
+          ${renderFull(p.full)}
+          <div class="sigblock">
+            <span class="lab">Signature transmission</span>
+            <div class="sig">${p.sig}</div>
+            <div class="sig-attr">${p.attr}</div>
+          </div>
+          ${p.classif?`<div class="classif"><span class="lab">Official classification</span><p>${p.classif}</p></div>`:''}
+        </div>
+      </div>`;
+
+    const btn = el.querySelector('.openfile');
+    const lbl = btn.querySelector('.lbl');
+    btn.addEventListener('click', ()=>{
+      const willOpen = !el.classList.contains('open');
+      // accordion: close any other open file
+      document.querySelectorAll('.file.open').forEach(f=>{
+        if(f!==el){
+          f.classList.remove('open');
+          const b=f.querySelector('.openfile'); b.setAttribute('aria-expanded','false');
+          b.querySelector('.lbl').textContent='Open full file';
+        }
+      });
+      el.classList.toggle('open', willOpen);
+      btn.setAttribute('aria-expanded', willOpen);
+      lbl.textContent = willOpen ? 'Close file' : 'Open full file';
+      if(willOpen) el.scrollIntoView({block:'nearest', behavior:'smooth'});
+    });
+    grid.appendChild(el);
+  });
+</script>
+</body>
+</html>
